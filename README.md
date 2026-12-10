@@ -415,6 +415,24 @@ $specification = [
 
 The exponent filter spec will call the PHP function `pow()` with the value provided and the result of the filtered `base`
 
+```php
+$specification = [
+    'parentId' => [['uint']],
+    'childId' => [
+        ['uint'], 
+        [
+            TraderInteractive\FilterOptions::USES => 'parentId',
+            function (int $value, ?int $parentId): int {
+                 // $parentId will be null if not given in the input
+            },
+        ],
+    ],
+];
+
+The childId filter spec will accept the `parentId` integer if it is given in the the input, otherwise it will be null
+
+```
+
 ## throwOnError
 
 #### Summary
