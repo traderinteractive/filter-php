@@ -780,14 +780,18 @@ final class Filterer implements FiltererInterface
     private function addUsedInputToFilter(array $uses, array $filteredInput, string $field, array &$filter)
     {
         foreach ($uses as $usedField) {
-            if (array_key_exists($usedField, $filteredInput)) {
-                array_push($filter, $filteredInput[$usedField]);
-                continue;
+            $isNullable = false;
+            if (substr($usedField, 0, 1) === '?') {
+                $isNullable = true;
+                $usedField = substr($usedField, 1);
             }
 
-            throw new FilterException(
-                "{$field} uses {$usedField} but {$usedField} was not given."
-            );
+            $value = $filteredInput[$usedField] ?? null;
+            if ($value === null && $isNullable === false) {
+                throw new FilterException("{$field} uses {$usedField} but {$usedField} was not given.");
+            }
+
+            array_push($filter, $value);
         }
     }
 }

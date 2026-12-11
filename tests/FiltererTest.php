@@ -468,6 +468,33 @@ final class FiltererTest extends TestCase
                     [],
                 ],
             ],
+            'uses with nullable field' => [
+                'spec' => [
+                    'fieldOne' => [['string']],
+                    'fieldTwo' => [
+                        ['string'],
+                        [
+                            FilterOptions::USES => ['?fieldOne'],
+                            function (string $input, ?string $fieldOneValue): string {
+                                $fieldOneValue = $fieldOneValue ?? 'field one was null';
+                                return "{$input} {$fieldOneValue}";
+                            },
+                        ],
+                    ],
+                ],
+                'input' => [
+                    'fieldTwo' => 'field two value',
+                ],
+                'options' => [],
+                'result' => [
+                    true,
+                    [
+                        'fieldTwo' => 'field two value field one was null',
+                    ],
+                    null,
+                    [],
+                ],
+            ],
             'returnOnNull filter option' => [
                 'spec' => ['field' => [FilterOptions::RETURN_ON_NULL => true, ['string', true], ['string']]],
                 'input' => ['field' => null],
